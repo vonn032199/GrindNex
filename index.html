@@ -194,6 +194,28 @@ footer{text-align:center;color:#7781a7;font-size:11px;margin-top:20px}
 </script>
 </body>
 </html>
+ showStatus('Enter your email address first, then tap Forgot password.', 'error');
+    try {
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
+      if (error) throw error;
+      showStatus('If this email is registered, a password reset link will be sent. Check your inbox.', 'good');
+    } catch (error) {
+      showStatus(friendlyError(error), 'error');
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    if (!supabaseClient) return;
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) showMemberStatus(friendlyError(error), 'error');
+    else renderSession(null);
+  });
+
+  init().catch(error => showStatus(friendlyError(error), 'error'));
+})();
+</script>
+</body>
+</html>
 n showStatus('Enter your email address first, then tap Forgot password.', 'error');
     try {
       const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
@@ -216,8 +238,3 @@ n showStatus('Enter your email address first, then tap Forgot password.', 'error
 </script>
 </body>
 </html>
-ed Bot','₱1,500'],['Advanced Bot','₱3,000'],['Advanced Bot','₱5,000'],['Premium Bot','₱8,000'],['Premium Bot','₱12,500'],['Premium Bot','₱20,000'],['Premium Bot','₱50,000'],['Premium Bot','₱100,000']];
-document.getElementById('botlist').innerHTML=items.map(x=>`<div class="card"><div class="muted">${x[0]}</div><div style="font-size:21px;color:#5846cb;font-weight:900">${x[1]}</div><p>Sample package listing · Demo only</p><button class="btn light" onclick="alert('Demo only: activation and payment are disabled.')">View package</button></div>`).join('');
-function show(id,el){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(el)el.classList.add('active');else{const b=document.querySelector(`nav button[data-page="${id}"]`);if(b)b.classList.add('active')}window.scrollTo(0,0)}
-function copyLink(){const t='https://vonn032199.github.io/GrindNex/';if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('Website link copied.')).catch(()=>alert('Copy manually: '+t));else alert('Copy manually: '+t)}
-</script></body></html>
