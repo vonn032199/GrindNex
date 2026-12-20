@@ -3,176 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10152d">
-<title>GrindNex | Member Login</title>
+<title>GrindNex | Member Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#10152d;--panel:#1a2140;--purple:#7557ee;--blue:#3c8dff;--text:#f7f7ff;--muted:#aeb5d1;--line:#30395f;--green:#32c995}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#29346c 0,#10152d 44%,#090d1e 100%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);min-height:100vh}
-header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid #ffffff18;background:#0c1128cc;position:sticky;top:0;z-index:2}
-.brand{font-weight:900;font-size:22px;letter-spacing:.3px}.brand span{color:#947cff}.tag{font-size:11px;color:#c9c2ff;border:1px solid #6555b8;border-radius:30px;padding:6px 10px}
-main{width:min(100%,520px);margin:0 auto;padding:24px 17px 90px}
-.panel{background:linear-gradient(145deg,#20294e,#171e3b);border:1px solid #ffffff1c;border-radius:22px;padding:23px;box-shadow:0 18px 50px #0004}
-h1{font-size:27px;margin:0 0 7px}p{color:var(--muted);line-height:1.5;margin:6px 0 20px}
-.tabs{display:flex;background:#10162f;border:1px solid var(--line);border-radius:13px;padding:4px;gap:4px;margin:20px 0}
-.tabs button{flex:1;background:transparent;color:var(--muted);padding:11px 5px;border:0;border-radius:10px;font-weight:700}
-.tabs button.active{background:linear-gradient(100deg,var(--purple),var(--blue));color:white}
-label{display:block;font-size:13px;font-weight:700;color:#dce0f4;margin:14px 0 7px}
-input{width:100%;padding:14px 13px;border-radius:12px;border:1px solid #465078;background:#10162f;color:white;font-size:16px;outline:none}
-input:focus{border-color:#927cff;box-shadow:0 0 0 3px #927cff26}
-.primary{width:100%;border:0;border-radius:12px;padding:14px;margin-top:19px;color:white;font-size:16px;font-weight:800;background:linear-gradient(100deg,var(--purple),var(--blue));}
-.secondary{width:100%;border:1px solid #566087;border-radius:12px;padding:12px;margin-top:10px;background:transparent;color:#e7e9fa;font-weight:700}
-.small{font-size:12px;color:var(--muted);margin-top:14px}
-.status{display:none;margin-top:14px;padding:12px;border-radius:11px;background:#26345b;color:#e8eaff;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
-.status.error{background:#512b43;color:#ffe1e9}.status.good{background:#16483e;color:#d9fff3}
-.hidden{display:none!important}
-.member-card{margin-top:18px;padding:20px;border-radius:17px;background:#10172f;border:1px solid var(--line)}
-.kicker{font-size:12px;color:#9f8dff;font-weight:800;letter-spacing:1px;text-transform:uppercase}
-.email{overflow-wrap:anywhere;font-weight:700;margin:8px 0}
-.notice{border:1px solid #8b713d;background:#342c20;color:#ffe8bd;border-radius:12px;padding:12px;font-size:12px;line-height:1.5;margin-top:16px}
-footer{text-align:center;color:#7781a7;font-size:11px;margin-top:20px}
+:root{--bg:#0b1024;--panel:#1b2548;--panel2:#101832;--line:#35436d;--text:#f4f6ff;--muted:#aab5d3;--purple:#7654ed;--blue:#3288f5;--green:#145344}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#25366f 0,#101831 48%,#090e20 100%);font-family:Arial,sans-serif;color:var(--text);min-height:100vh}
+header{padding:20px 5%;display:flex;justify-content:space-between;align-items:center;background:#101831;border-bottom:1px solid #29365e;position:sticky;top:0;z-index:2}
+.brand{font-size:25px;font-weight:800}.brand span{color:#a18aff}.pill{border:1px solid #806df1;border-radius:30px;padding:9px 14px;color:#d5ccff;font-size:12px}
+main{width:min(920px,92%);margin:28px auto 50px}.card{background:rgba(29,40,77,.96);border:1px solid var(--line);border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 12px 35px #0003}
+h1{font-size:30px;margin:8px 0}h2{font-size:19px;margin:0 0 14px}.muted{color:var(--muted);line-height:1.5}.eyebrow{color:#a995ff;font-size:12px;font-weight:bold;letter-spacing:1.5px}
+.emailbox{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:17px;margin-top:18px;overflow-wrap:anywhere}.email{font-size:18px;font-weight:bold;margin-top:7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{background:#121c39;border:1px solid #35436d;border-radius:15px;padding:16px;min-height:100px}.tile strong{display:block;margin-bottom:7px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.nav button,.btn{border:0;border-radius:12px;padding:12px 16px;color:white;font-weight:bold;background:linear-gradient(110deg,var(--purple),var(--blue));cursor:pointer}.nav button{background:#172344;border:1px solid var(--line)}.nav button.active{background:linear-gradient(110deg,var(--purple),var(--blue));border:0}.btn.secondary{background:#172344;border:1px solid var(--line)}.section{display:none}.section.active{display:block}.notice{background:#3a3020;border:1px solid #9d8140;color:#f7e9bd;padding:15px;border-radius:14px;line-height:1.5}.status{background:#124538;border:1px solid #23765e;color:#c9ffeb;padding:13px;border-radius:12px;margin-top:14px}
+label{display:block;font-weight:bold;margin:12px 0 7px}input,textarea{width:100%;padding:13px;border-radius:11px;border:1px solid var(--line);background:#101832;color:white;font-size:16px}textarea{min-height:90px}footer{text-align:center;color:#8792b1;font-size:12px;padding:20px}
+#authCard{max-width:520px;margin:40px auto}.hidden{display:none!important}
+@media(max-width:560px){.grid{grid-template-columns:1fr}header{padding:16px 4%}.brand{font-size:21px}main{width:92%}.card{padding:18px}}
 </style>
 </head>
 <body>
-<header><div class="brand">GN <span>GRINDNEX</span></div><div class="tag">MEMBER PORTAL</div></header>
+<header><div class="brand">GN <span>GRINDNEX</span></div><div class="pill">MEMBER PORTAL</div></header>
 <main>
-<section id="authView" class="panel">
-  <div class="kicker">Grow Together, Build Tomorrow.</div>
-  <h1>Welcome to GrindNex</h1>
-  <p>Sign in to your member account or create a new account using your email.</p>
-  <div class="tabs">
-    <button id="loginTab" class="active" type="button">Log in</button>
-    <button id="signupTab" type="button">Sign up</button>
-  </div>
-  <form id="authForm">
-    <label for="email">Email address</label>
-    <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-    <label for="password">Password</label>
-    <input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
-    <div id="confirmWrap" class="hidden">
-      <label for="confirmPassword">Confirm password</label>
-      <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter password again">
-    </div>
-    <button id="submitBtn" class="primary" type="submit">Log in</button>
-  </form>
-  <button id="forgotBtn" class="secondary" type="button">Forgot password?</button>
-  <div id="status" class="status" role="status" aria-live="polite"></div>
-  <div class="small">Use a unique password. GrindNex will never ask you to share your password or email verification code.</div>
+<section id="authCard" class="card hidden">
+<div class="eyebrow">MEMBER ACCESS</div><h1>Sign in to GrindNex</h1>
+<p class="muted">Please log in to view your member dashboard.</p>
+<label>Email address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com">
+<label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+<button class="btn" id="loginBtn" style="width:100%;margin-top:18px">Log in</button>
+<div id="authMessage" class="muted" style="margin-top:12px"></div>
 </section>
 
-<section id="memberView" class="panel hidden">
-  <div class="kicker">Member account</div>
-  <h1>You're signed in</h1>
-  <p>Your authentication is handled securely by Supabase.</p>
-  <div class="member-card">
-    <div class="kicker">Signed-in email</div>
-    <div id="memberEmail" class="email"></div>
-    <div class="small">Account status: authenticated</div>
-  </div>
-  <div class="notice"><b>Prototype notice:</b> This member portal currently provides account registration, email confirmation, login, password reset, and logout only. It does not accept deposits, process withdrawals, or promise investment returns.</div>
-  <button id="logoutBtn" class="primary" type="button">Log out</button>
-  <div id="memberStatus" class="status" role="status" aria-live="polite"></div>
+<section id="dashboard" class="hidden">
+<div class="card">
+<div class="eyebrow">MEMBER DASHBOARD</div><h1>Welcome to GrindNex</h1>
+<p class="muted">Your member account overview.</p>
+<div class="emailbox"><div class="eyebrow">SIGNED-IN EMAIL</div><div class="email" id="memberEmail">Loading...</div><p class="muted" id="memberStatus">Checking account...</p></div>
+<div class="nav">
+<button class="active" data-section="overview">Overview</button>
+<button data-section="profile">My Profile</button>
+<button data-section="packages">Packages</button>
+<button data-section="activity">Activity</button>
+<button data-section="referrals">Referrals</button>
+<button data-section="support">Support</button>
+</div>
+<button class="btn secondary" id="logoutBtn">Log out</button>
+</div>
+
+<div id="overview" class="section active">
+<div class="grid">
+<div class="tile"><strong>Account</strong><span class="muted">Authenticated member</span></div>
+<div class="tile"><strong>Email status</strong><span class="muted" id="emailStatus">Confirmed if email verification was completed</span></div>
+<div class="tile"><strong>Wallet</strong><span class="muted">Not enabled in this prototype</span></div>
+<div class="tile"><strong>Transactions</strong><span class="muted">No deposits or withdrawals are processed</span></div>
+</div>
+<div class="card"><h2>Getting started</h2><p class="muted">Review your profile and explore the information sections using the tabs above. This is currently an account-access prototype.</p></div>
+</div>
+
+<div id="profile" class="section card">
+<h2>My Profile</h2><p class="muted">Your login email is retrieved from Supabase Authentication.</p>
+<label>Email address</label><input id="profileEmail" readonly>
+<label>Member ID</label><input id="memberId" readonly>
+<p class="muted">A separate profile record and editable personal details have not been set up yet.</p>
+</div>
+
+<div id="packages" class="section card">
+<h2>Package Information</h2>
+<p class="muted">This section is for informational display only. No package purchase, deposit, bot activation, earnings, or investment returns are available.</p>
+<div class="notice">GrindNex does not guarantee profits or daily returns. Do not send money based on this prototype.</div>
+</div>
+
+<div id="activity" class="section card">
+<h2>Activity History</h2><p class="muted">No activity records are connected yet. Login and logout are handled by Supabase Authentication; a member activity database has not been configured.</p>
+</div>
+
+<div id="referrals" class="section card">
+<h2>Referral Information</h2><p class="muted">Referral tracking is not enabled. Account access and withdrawals must never depend on recruiting other members.</p>
+</div>
+
+<div id="support" class="section card">
+<h2>Help and Support</h2>
+<p class="muted">For account-access issues, use the email address registered to your account. Never share your password or email confirmation link.</p>
+<label>Message (demo only)</label><textarea id="supportMessage" placeholder="Write your question here..."></textarea>
+<button class="btn secondary" id="clearMessage">Clear message</button>
+<p class="muted">This prototype does not send support messages.</p>
+</div>
 </section>
-<footer>GrindNex • Secure member access</footer>
 </main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<footer>GrindNex · Grow Together, Build Tomorrow.</footer>
 <script>
-(() => {
-  const SUPABASE_URL = 'https://sagvegyutyinowwwjdzu.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_z0jVZDbQKLDkR1wsm4fIkQ_4T1La7tQ';
-  const SITE_URL = 'https://vonn032199.github.io/GrindNex/';
-  const statusBox = document.getElementById('status');
-  const memberStatus = document.getElementById('memberStatus');
-  let mode = 'login';
-  let supabaseClient;
-
-  function showStatus(message, kind='') {
-    statusBox.textContent = message;
-    statusBox.className = 'status' + (kind ? ' ' + kind : '');
-    statusBox.style.display = 'block';
+const SUPABASE_URL = "https://sagvegyutyinowwwjdzu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_z0jVZDbQKLDkR1wsm4fIkQ_4T1La7tQ";
+const SITE_URL = "https://vonn032199.github.io/GrindNex/";
+const client = window.supabase?.createClient(SUPABASE_URL, SUPABASE_KEY);
+const authCard = document.getElementById("authCard");
+const dashboard = document.getElementById("dashboard");
+function showMessage(text){document.getElementById("authMessage").textContent=text;}
+function showSession(session){
+  if(session?.user){
+    authCard.classList.add("hidden"); dashboard.classList.remove("hidden");
+    const email=session.user.email||"Email unavailable";
+    document.getElementById("memberEmail").textContent=email;
+    document.getElementById("profileEmail").value=email;
+    document.getElementById("memberId").value=session.user.id;
+    document.getElementById("memberStatus").textContent="Account status: authenticated";
+    document.getElementById("emailStatus").textContent=session.user.email_confirmed_at?"Email confirmed":"Email confirmation pending";
+  } else {
+    dashboard.classList.add("hidden"); authCard.classList.remove("hidden");
   }
-  function showMemberStatus(message, kind='') {
-    memberStatus.textContent = message;
-    memberStatus.className = 'status' + (kind ? ' ' + kind : '');
-    memberStatus.style.display = 'block';
-  }
-  function setMode(next) {
-    mode = next;
-    document.getElementById('loginTab').classList.toggle('active', mode === 'login');
-    document.getElementById('signupTab').classList.toggle('active', mode === 'signup');
-    document.getElementById('confirmWrap').classList.toggle('hidden', mode !== 'signup');
-    document.getElementById('submitBtn').textContent = mode === 'login' ? 'Log in' : 'Create account';
-    document.getElementById('forgotBtn').classList.toggle('hidden', mode !== 'login');
-    document.getElementById('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
-    statusBox.style.display = 'none';
-  }
-  function renderSession(session) {
-    const signedIn = !!session;
-    document.getElementById('authView').classList.toggle('hidden', signedIn);
-    document.getElementById('memberView').classList.toggle('hidden', !signedIn);
-    if (signedIn) document.getElementById('memberEmail').textContent = session.user.email || 'Member';
-  }
-  function friendlyError(error) {
-    const msg = (error && error.message) ? error.message : 'Something went wrong. Please try again.';
-    return msg;
-  }
-
-  async function init() {
-    if (!window.supabase || !window.supabase.createClient) {
-      showStatus('Could not load the Supabase library. Check your internet connection and reload.', 'error');
-      return;
-    }
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-    });
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    renderSession(session);
-    supabaseClient.auth.onAuthStateChange((_event, newSession) => renderSession(newSession));
-  }
-
-  document.getElementById('loginTab').addEventListener('click', () => setMode('login'));
-  document.getElementById('signupTab').addEventListener('click', () => setMode('signup'));
-
-  document.getElementById('authForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!supabaseClient) return showStatus('Supabase is still loading. Please wait and try again.', 'error');
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-    const submit = document.getElementById('submitBtn');
-    submit.disabled = true;
-    submit.textContent = 'Please wait...';
-    try {
-      if (mode === 'signup') {
-        const confirmPassword = document.getElementById('confirmPassword').value;
-        if (password.length < 8) throw new Error('Password must be at least 8 characters.');
-        if (password !== confirmPassword) throw new Error('Passwords do not match.');
-        const { data, error } = await supabaseClient.auth.signUp({
-          email, password,
-          options: { emailRedirectTo: SITE_URL }
-        });
-        if (error) throw error;
-        if (data.session) {
-          showStatus('Account created successfully. You are now signed in.', 'good');
-        } else {
-          showStatus('Registration received! Check your email and tap the confirmation link before logging in.', 'good');
-        }
-      } else {
-        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        showStatus('Login successful.', 'good');
-      }
-    } catch (error) {
-      showStatus(friendlyError(error), 'error');
-    } finally {
-      submit.disabled = false;
-      submit.textContent = mode === 'login' ? 'Log in' : 'Create account';
-    }
-  });
-
-  document.getElementById('forgotBtn').addEventListener('click', async () => {
-    if (!supabaseClient) return showStatus('Supabase is still loading.', 'error');
-    const email = document.getElementById('email').value.trim();
-    if (!email) return showStatus('Enter your email address first, then tap Forgot password.', 'error');
+}
+document.getElementById("loginBtn").addEventListener("click",async()=>{
+  const email=document.getElementById("loginEmail").value.trim();
+  const password=document.getElementById("loginPassword").value;
+  if(!email||!password){showMessage("Enter your email address and password.");return;}
+  const {data,error}=await client.auth.signInWithPassword({email,password});
+  if(error){showMessage(error.message);return;} showSession(data.session);
+});
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  const {error}=await client.auth.signOut();
+  if(error){alert(error.message);return;} showSession(null);
+});
+document.querySelectorAll(".nav button").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  button.classList.add("active");document.getElementById(button.dataset.section).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}));
+document.getElementById("clearMessage").addEventListener("click",()=>document.getElementById("supportMessage").value="");
+(async()=>{
+  if(!client){authCard.classList.remove("hidden");showMessage("Unable to load Supabase. Check your internet connection.");return;}
+  const {data:{session}}=await client.auth.getSession();showSession(session);
+  client.auth.onAuthStateChange((_event,session)=>showSession(session));
+})();
+</script>
+</body>
+</html> showStatus('Enter your email address first, then tap Forgot password.', 'error');
     try {
       const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
       if (error) throw error;
