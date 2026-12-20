@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10152d">
-<title>GrindNex | Member Access</title>
+<title>GrindNex | Member Login</title>
 <style>
 :root{--navy:#10152d;--panel:#1a2140;--purple:#7557ee;--blue:#3c8dff;--text:#f7f7ff;--muted:#aeb5d1;--line:#30395f;--green:#32c995}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#29346c 0,#10152d 44%,#090d1e 100%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);min-height:100vh}
@@ -173,6 +173,28 @@ footer{text-align:center;color:#7781a7;font-size:11px;margin-top:20px}
     if (!supabaseClient) return showStatus('Supabase is still loading.', 'error');
     const email = document.getElementById('email').value.trim();
     if (!email) return showStatus('Enter your email address first, then tap Forgot password.', 'error');
+    try {
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
+      if (error) throw error;
+      showStatus('If this email is registered, a password reset link will be sent. Check your inbox.', 'good');
+    } catch (error) {
+      showStatus(friendlyError(error), 'error');
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    if (!supabaseClient) return;
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) showMemberStatus(friendlyError(error), 'error');
+    else renderSession(null);
+  });
+
+  init().catch(error => showStatus(friendlyError(error), 'error'));
+})();
+</script>
+</body>
+</html>
+n showStatus('Enter your email address first, then tap Forgot password.', 'error');
     try {
       const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
       if (error) throw error;
